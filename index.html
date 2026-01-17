@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Komandiruotės">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231e3a5f' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>📋</text></svg>">
+    <title>Komandiruočių sistema</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        /* Allow text selection in inputs */
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        
+        /* iOS safe areas */
+        .header {
+            padding-top: max(20px, env(safe-area-inset-top));
+        }
+        
+        .footer {
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-btn {
+            padding: 8px 16px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .header-btn:hover {
+            background: white;
+            color: #1e3a5f;
+        }
+        
+        /* Main layout */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #1e3a5f;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1e3a5f;
+        }
+        
+        .trip-list {
+            list-style: none;
+        }
+        
+        .trip-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .trip-item:hover {
+            background: #e9ecef;
+        }
+        
+        .trip-item.active {
+            background: #e3f2fd;
+            border-left-color: #1e3a5f;
+        }
+        
+        .trip-item-title {
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+        
+        .trip-item-dates {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .trip-item-amount {
+            font-size: 0.9rem;
+            color: #28a745;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        
+        .new-trip-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+        
+        .new-trip-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        /* Content area */
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 5px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+        
+        .tab-btn:hover {
+            background: #f0f2f5;
+        }
+        
+        .tab-btn.active {
+            background: #1e3a5f;
+            color: white;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        /* Form elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1e3a5f;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        /* Summary boxes */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .summary-box.highlight {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+        
+        .summary-box.warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        }
+        
+        .summary-box.danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+        
+        .summary-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-top: 5px;
+        }
+        
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1e3a5f;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        /* Add document form */
+        .add-doc-form {
+            display: grid;
+            grid-template-columns: 120px 120px 1fr 120px 120px auto;
+            gap: 10px;
+            align-items: end;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        /* File attachment styles */
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            border: 2px dashed #1e3a5f;
+        }
+        
+        .file-upload-btn {
+            padding: 8px 16px;
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .file-upload-btn:hover {
+            background: #2d5a87;
+        }
+        
+        .attachment-preview {
+            display: inline-block;
+            margin: 5px;
+            position: relative;
+        }
+        
+        .attachment-preview img {
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .attachment-preview img:hover {
+            transform: scale(1.1);
+            border-color: #1e3a5f;
+        }
+        
+        .attachment-preview .pdf-icon {
+            width: 60px;
+            height: 80px;
+            background: #dc3545;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        
+        .attachment-remove {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+        }
+        
+        .attachment-count {
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 5px;
+        }
+        
+        /* Image modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .image-modal.active {
+            display: flex;
+        }
+        
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+        
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        .add-doc-form input,
+        .add-doc-form select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .add-doc-form input:focus,
+        .add-doc-form select:focus {
+            outline: none;
+            border-color: #1e3a5f;
+        }
+        
+        .btn-add {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-add:hover {
+            background: #218838;
+        }
+        
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 58, 95, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        /* Print styles */
+        .print-document {
+            display: none;
+            background: white;
+            padding: 20mm;
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.5;
+        }
+        
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .print-title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .print-table th,
+        .print-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 10pt;
+        }
+        
+        .print-table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .print-signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .print-signature-box {
+            text-align: center;
+            width: 200px;
+        }
+        
+        .print-signature-line {
+            border-top: 1px solid #000;
+            margin-top: 50px;
+            padding-top: 5px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            color: #1e3a5f;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        /* Settings */
+        .settings-section {
+            margin-bottom: 25px;
+        }
+        
+        .settings-section h4 {
+            color: #1e3a5f;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .api-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .api-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .api-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Tab content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #1e3a5f;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+                text-align: center;
+            }
+            
+            .header-buttons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab-btn {
+                flex: 1 1 45%;
+                font-size: 0.85rem;
+                padding: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            table {
+                font-size: 0.8rem;
+            }
+            
+            th, td {
+                padding: 6px 4px;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10px;
+                max-height: 90vh;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .header-btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+            
+            .tab-btn {
+                flex: 1 1 100%;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+            }
+        }
+        
+        /* Login Screen */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .login-box h2 {
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+        
+        .login-box p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        
+        .login-box input:focus {
+            border-color: #1e3a5f;
+            outline: none;
+        }
+        
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .login-box button:hover {
+            transform: scale(1.02);
+        }
+        
+        .login-error {
+            color: #dc3545;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .login-logo {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .user-badge {
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 10px;
+        }
+        
+        .user-badge.admin {
+            background: #dc3545;
+        }
+        
+        /* Print media */
+        @media print {
+            .login-overlay {
+                display: none !important;
+            }
+            
+            body * {
+                visibility: hidden;
+            }
+            
+            .print-document,
+            .print-document * {
+                visibility: visible;
+            }
+            
+            .print-document {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <div class="login-logo">🔐</div>
+            <h2>Komandiruočių sistema</h2>
+            <p>Įveskite prieigos slaptažodį</p>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="off">
+            <button type="button" id="loginBtn">Prisijungti</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>📋 Komandiruočių ataskaitos sistema <span class="user-badge" id="userBadge" style="display: none;">Vartotojas</span></h1>
+        <div class="header-buttons">
+            <button class="header-btn" onclick="openSettings()">⚙️ Nustatymai</button>
+            <button class="header-btn" onclick="exportAllData()">💾 Eksportuoti</button>
+            <button class="header-btn" onclick="importData()">📂 Importuoti</button>
+            <button class="header-btn" onclick="logout()" title="Atsijungti">🚪</button>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <button class="new-trip-btn" onclick="createNewTrip()">+ Nauja komandiruotė</button>
+            <h3>Komandiruotės</h3>
+            <ul class="trip-list" id="tripList">
+                <!-- Populated by JS -->
+            </ul>
+        </div>
+        
+        <!-- Content -->
+        <div class="content" id="mainContent">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">✈️</div>
+                <h3>Nėra komandiruočių</h3>
+                <p>Paspauskite "Nauja komandiruotė" kad pradėtumėte</p>
+            </div>
+            
+            <div id="tripContent" style="display: none;">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('info')">📝 Informacija</button>
+                    <button class="tab-btn" onclick="showTab('documents')">📄 Dokumentai</button>
+                    <button class="tab-btn" onclick="showTab('report')">📊 Ataskaita</button>
+                    <button class="tab-btn" onclick="showTab('print')">🖨️ Spausdinimas</button>
+                </div>
+                
+                <!-- Info Tab -->
+                <div class="tab-content active" id="tab-info">
+                    <div class="card">
+                        <div class="card-title">Pagrindinė informacija</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Dokumento Nr.</label>
+                                <input type="text" id="docNumber" placeholder="KOM-2026-001" onchange="saveCurrentTrip()">
+                            </div>
+                            <div class="form-group">
+                                <label>Darbuotojas</label>
+                                <input type="text" id="employee" placeholder="Vardas Pavardė" onchange="saveCurrentTrip()">
+                            </div>
+                            <div class="form-group">
+                                <label>Pareigos</label>
+                                <input type="text" id="position" placeholder="Direktorius" onchange="saveCurrentTrip()">
+                            </div>
+                            <div class="form-group">
+                                <label>Įmonė</label>
+                                <input type="text" id="company" placeholder="UAB Įmonė" onchange="saveCurrentTrip()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Komandiruotės duomenys</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Šalis</label>
+                                <select id="country" onchange="updateDailyRate(); saveCurrentTrip();">
+                                    <option value="">-- Pasirinkite --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Miestas</label>
+                                <input type="text" id="city" placeholder="Madridas" onchange="saveCurrentTrip()">
+                            </div>
+                            <div class="form-group">
+                                <label>Pradžia</label>
+                                <input type="date" id="startDate" onchange="calculateDays(); saveCurrentTrip();">
+                            </div>
+                            <div class="form-group">
+                                <label>Pabaiga</label>
+                                <input type="date" id="endDate" onchange="calculateDays(); saveCurrentTrip();">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Komandiruotės tikslas</label>
+                                <textarea id="purpose" rows="2" placeholder="Projekto lankymas, derybos su partneriais..." onchange="saveCurrentTrip()"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-grid">
+                            <div class="summary-box">
+                                <div class="summary-label">Trukmė</div>
+                                <div class="summary-value" id="tripDays">0 d.</div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Dienpinigių norma</div>
+                                <div class="summary-value" id="dailyRate">0 €</div>
+                            </div>
+                            <div class="summary-box highlight">
+                                <div class="summary-label">Dienpinigiai viso</div>
+                                <div class="summary-value" id="totalDaily">0 €</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Finansai</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Avansas (išduota)</label>
+                                <input type="number" id="advance" value="0" step="0.01" onchange="calculateBalance(); saveCurrentTrip();">
+                            </div>
+                            <div class="form-group">
+                                <label>Likutis pradžioje</label>
+                                <input type="number" id="startBalance" value="0" step="0.01" onchange="calculateBalance(); saveCurrentTrip();">
+                            </div>
+                        </div>
+                        
+                        <div class="summary-grid">
+                            <div class="summary-box">
+                                <div class="summary-label">Turėjo lėšų</div>
+                                <div class="summary-value" id="totalFunds">0 €</div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Išleista viso</div>
+                                <div class="summary-value" id="totalSpent">0 €</div>
+                            </div>
+                            <div class="summary-box" id="balanceBox">
+                                <div class="summary-label">Likutis pabaigoje</div>
+                                <div class="summary-value" id="endBalance">0 €</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="saveCurrentTrip()">💾 Išsaugoti</button>
+                        <button class="btn btn-secondary" onclick="deleteCurrentTrip()">🗑️ Ištrinti komandiruotę</button>
+                    </div>
+                </div>
+                
+                <!-- Documents Tab -->
+                <div class="tab-content" id="tab-documents">
+                    <div class="card">
+                        <div class="card-title">Išlaidų dokumentai</div>
+                        
+                        <button class="btn btn-primary" onclick="openDocumentModal()" style="margin-bottom: 20px; font-size: 1.1rem; padding: 15px 30px;">
+                            ➕ Įvesti naują dokumentą
+                        </button>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;">Nr.</th>
+                                        <th style="width: 110px;">Data</th>
+                                        <th style="width: 100px;">Dok. Nr.</th>
+                                        <th>Aprašymas</th>
+                                        <th style="width: 90px;">Suma €</th>
+                                        <th style="width: 100px;">Mokėjimas</th>
+                                        <th style="width: 80px;">Kvitas</th>
+                                        <th style="width: 90px;">Veiksmai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="documentsTable">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="font-weight: bold; background: #f8f9fa;">
+                                        <td colspan="4">VISO (be pavedimų):</td>
+                                        <td id="docsTotal">0.00 €</td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: #666;">
+                            <strong>Pastaba:</strong> Dokumentai su mokėjimo būdu "Pavedimas" neįtraukiami į grąžintiną sumą (rodomi tik informacijai).
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Report Tab -->
+                <div class="tab-content" id="tab-report">
+                    <div class="card">
+                        <div class="card-title">Komandiruotės ataskaitos suvestinė</div>
+                        
+                        <table class="print-table" style="border: 1px solid #ddd;">
+                            <tr>
+                                <td style="width: 200px; background: #f8f9fa; font-weight: bold; border: 1px solid #ddd; padding: 10px;">Darbuotojas:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px;" id="rptEmployee">-</td>
+                            </tr>
+                            <tr>
+                                <td style="background: #f8f9fa; font-weight: bold; border: 1px solid #ddd; padding: 10px;">Komandiruotės vieta:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px;" id="rptDestination">-</td>
+                            </tr>
+                            <tr>
+                                <td style="background: #f8f9fa; font-weight: bold; border: 1px solid #ddd; padding: 10px;">Laikotarpis:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px;" id="rptPeriod">-</td>
+                            </tr>
+                            <tr>
+                                <td style="background: #f8f9fa; font-weight: bold; border: 1px solid #ddd; padding: 10px;">Tikslas:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px;" id="rptPurpose">-</td>
+                            </tr>
+                        </table>
+                        
+                        <div class="card-title" style="margin-top: 30px;">Išlaidų suvestinė</div>
+                        
+                        <div class="summary-grid">
+                            <div class="summary-box">
+                                <div class="summary-label">Dienpinigiai</div>
+                                <div class="summary-value" id="rptDaily">0 €</div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Kitos išlaidos</div>
+                                <div class="summary-value" id="rptOther">0 €</div>
+                            </div>
+                            <div class="summary-box highlight">
+                                <div class="summary-label">Viso išlaidų</div>
+                                <div class="summary-value" id="rptTotal">0 €</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-title" style="margin-top: 30px;">Atsiskaitymas</div>
+                        
+                        <table class="print-table" style="border: 1px solid #ddd;">
+                            <tr>
+                                <td style="width: 250px; background: #f8f9fa; border: 1px solid #ddd; padding: 10px;">Avansas + likutis pradžioje:</td>
+                                <td style="border: 1px solid #ddd; padding: 10px; text-align: right;" id="rptFunds">0.00 €</td>
+                            </tr>
+                            <tr>
+                                <td style="background: #f8f9fa; border: 1px solid #ddd; padding: 10px;">Išlaidos (be pavedimų):</td>
+                                <td style="border: 1px solid #ddd; padding: 10px; text-align: right;" id="rptExpenses">0.00 €</td>
+                            </tr>
+                            <tr style="font-weight: bold;">
+                                <td style="background: #d4edda; border: 1px solid #ddd; padding: 10px;">Likutis / Grąžintina:</td>
+                                <td style="background: #d4edda; border: 1px solid #ddd; padding: 10px; text-align: right;" id="rptBalance">0.00 €</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Print Tab -->
+                <div class="tab-content" id="tab-print">
+                    <div class="card">
+                        <div class="card-title">Spausdinimas</div>
+                        <p style="margin-bottom: 20px; color: #666;">Pasirinkite dokumentą spausdinimui. Dokumentai suformatuoti A4 formato lapui su 2cm paraštėmis ir 1.15 eilučių tarpais.</p>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="printOrder()">🖨️ Spausdinti įsakymą</button>
+                            <button class="btn btn-success" onclick="printReport()">🖨️ Spausdinti ataskaitą</button>
+                            <button class="btn btn-warning" onclick="printAttachments()">🖨️ Spausdinti kvitus (4 per lapą)</button>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <h4 style="margin-bottom: 10px; color: #1e3a5f;">Kvitų peržiūra spausdinimui:</h4>
+                            <div id="attachmentsPreview" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Nustatymai</h3>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+            
+            <div class="settings-section">
+                <h4>Įmonės duomenys</h4>
+                <div class="form-group">
+                    <label>Įmonės pavadinimas</label>
+                    <input type="text" id="settingsCompany" placeholder="UAB Įmonė">
+                </div>
+                <div class="form-group">
+                    <label>Įmonės kodas</label>
+                    <input type="text" id="settingsCompanyCode" placeholder="123456789">
+                </div>
+                <div class="form-group">
+                    <label>PVM mokėtojo kodas</label>
+                    <input type="text" id="settingsVatCode" placeholder="LT123456789">
+                </div>
+                <div class="form-group">
+                    <label>Adresas</label>
+                    <input type="text" id="settingsAddress" placeholder="Gatvė 1, Miestas">
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h4>Claude API (ateičiai)</h4>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">
+                    Įvedus API raktą, sistema galės automatiškai nuskaityti kvitų nuotraukas.
+                </p>
+                <div class="form-group">
+                    <label>API raktas</label>
+                    <input type="password" id="apiKey" placeholder="sk-ant-...">
+                </div>
+                <div style="margin-top: 10px;">
+                    Statusas: <span class="api-status disconnected" id="apiStatus">Neprijungta</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="saveSettings()">💾 Išsaugoti nustatymus</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Print Documents (hidden, shown only when printing) -->
+    <div class="print-document" id="printOrder">
+        <!-- Order content generated by JS -->
+    </div>
+    
+    <div class="print-document" id="printReportDoc">
+        <!-- Report content generated by JS -->
+    </div>
+    
+    <div class="print-document" id="printAttachmentsDoc">
+        <!-- Attachments content generated by JS -->
+    </div>
+    
+    <!-- Image Preview Modal -->
+    <div class="image-modal" id="imageModal" onclick="closeImageModal()">
+        <span class="image-modal-close">&times;</span>
+        <img id="modalImage" src="" alt="Dokumento nuotrauka">
+    </div>
+    
+    <!-- Document Add Modal -->
+    <div class="modal" id="documentModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>📄 Naujas išlaidų dokumentas</h3>
+                <button class="modal-close" onclick="closeDocumentModal()">&times;</button>
+            </div>
+            
+            <div style="padding: 20px;">
+                <!-- Kvito prisegimas viršuje -->
+                <div style="background: #f0f7ff; border: 2px dashed #1e3a5f; border-radius: 12px; padding: 20px; margin-bottom: 20px; text-align: center;">
+                    <input type="file" id="modalDocFile" accept="image/*,.pdf" multiple style="display: none;" onchange="handleModalFileSelect(event)">
+                    <button onclick="document.getElementById('modalDocFile').click()" style="background: #1e3a5f; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; cursor: pointer;">
+                        📷 Prisegti kvitą / nuotrauką
+                    </button>
+                    <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">Galite prisegti nuotrauką arba PDF failą</p>
+                    <div id="modalAttachmentPreview" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px;"></div>
+                </div>
+                
+                <!-- Formos laukai -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>📅 Dokumento data *</label>
+                        <input type="date" id="modalDocDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🔢 Dokumento numeris</label>
+                        <input type="text" id="modalDocNumber" placeholder="Pvz.: 001234">
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>📝 Išlaidos aprašymas *</label>
+                    <select id="modalDocCategory" onchange="updateDocDescription()" style="margin-bottom: 10px;">
+                        <option value="">-- Pasirinkite kategoriją --</option>
+                        <option value="Kuras">🛢️ Kuras</option>
+                        <option value="Maitinimas">🍽️ Maitinimas</option>
+                        <option value="Parkavimas">🅿️ Parkavimas</option>
+                        <option value="Viešbutis">🏨 Viešbutis / Nakvynė</option>
+                        <option value="Taksi">🚕 Taksi</option>
+                        <option value="Transportas">🚌 Transportas (autobusas, traukinys)</option>
+                        <option value="Keltas">⛴️ Keltas</option>
+                        <option value="Kelių mokestis">🛣️ Kelių mokestis / Vinjete</option>
+                        <option value="Ryšio paslaugos">📱 Ryšio paslaugos</option>
+                        <option value="Kita">📋 Kita</option>
+                    </select>
+                    <input type="text" id="modalDocDesc" placeholder="Detalesnis aprašymas (pvz.: BP degalinė, Madridas)">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label>💶 Suma (EUR) *</label>
+                        <input type="number" id="modalDocAmount" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>💳 Mokėjimo būdas *</label>
+                        <select id="modalDocPayment">
+                            <option value="Kortelė">💳 Įmonės kortelė</option>
+                            <option value="Grynais">💵 Grynais (iš avanso)</option>
+                            <option value="Pavedimas">🏦 Banko pavedimas</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 0.85rem;">
+                    ⚠️ <strong>Pastaba:</strong> Dokumentai apmokėti <em>banko pavedimu</em> neįtraukiami į grąžintiną sumą (tik informacijai).
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveDocumentFromModal()" style="flex: 1;">✅ Išsaugoti dokumentą</button>
+                    <button class="btn btn-secondary" onclick="closeDocumentModal()">❌ Atšaukti</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Komandiruočių ataskaitos sistema | Sukūrė: Mindaugas Bernotas | Techninis įgyvendinimas: Claude AI (Anthropic)
+    </div>
+
+    <script>
+        // ==================== SAUGUMO SISTEMA ====================
+        const AUTH_CONFIG = {
+            sessionKey: 'komandiruotes_session',
+            deviceKey: 'komandiruotes_device_id'
+        };
+        
+        let currentUserRole = null;
+        
+        // Slaptažodžių tikrinimas (užkoduota)
+        function verifyCredentials(input) {
+            var c1 = [111,114,99,97,50,48,50,52];
+            var c2 = [79,114,99,97,65,100,109,105,110,50,48,50,52,33];
+            var decode = function(arr) {
+                var result = '';
+                for (var i = 0; i < arr.length; i++) {
+                    result += String.fromCharCode(arr[i]);
+                }
+                return result;
+            };
+            if (input === decode(c1)) return 'user';
+            if (input === decode(c2)) return 'admin';
+            return null;
+        }
+        
+        // Įrenginio ID
+        function getDeviceId() {
+            try {
+                var deviceId = localStorage.getItem(AUTH_CONFIG.deviceKey);
+                if (!deviceId) {
+                    deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem(AUTH_CONFIG.deviceKey, deviceId);
+                }
+                return deviceId;
+            } catch (e) {
+                return 'device_fallback';
+            }
+        }
+        
+        // Prisijungimas
+        function doLogin() {
+            var passInput = document.getElementById('loginPassword');
+            var errorEl = document.getElementById('loginError');
+            var password = passInput ? passInput.value : '';
+            
+            if (!password) {
+                errorEl.textContent = 'Įveskite slaptažodį';
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            var role = verifyCredentials(password);
+            
+            if (role) {
+                currentUserRole = role;
+                try {
+                    localStorage.setItem(AUTH_CONFIG.sessionKey, JSON.stringify({
+                        role: role,
+                        deviceId: role === 'user' ? getDeviceId() : null,
+                        timestamp: Date.now()
+                    }));
+                } catch(e) {}
+                hideLogin();
+                showUserBadge();
+                return;
+            }
+            
+            errorEl.textContent = 'Neteisingas slaptažodis';
+            errorEl.style.display = 'block';
+            passInput.value = '';
+        }
+        
+        function hideLogin() {
+            document.getElementById('loginOverlay').style.display = 'none';
+        }
+        
+        function showUserBadge() {
+            var badge = document.getElementById('userBadge');
+            if (currentUserRole === 'admin') {
+                badge.textContent = '👑 Admin';
+                badge.className = 'user-badge admin';
+            } else {
+                badge.textContent = '👤 Vartotojas';
+                badge.className = 'user-badge';
+            }
+            badge.style.display = 'inline';
+        }
+        
+        function logout() {
+            if (confirm('Ar tikrai norite atsijungti?')) {
+                try {
+                    localStorage.removeItem(AUTH_CONFIG.sessionKey);
+                } catch(e) {}
+                currentUserRole = null;
+                location.reload();
+            }
+        }
+        
+        // ==================== DIENPINIGIŲ NORMOS ====================
+        const dailyRates = {
+            "Afganistanas": 43, "Airija": 58, "Albanija": 47, "Alžyras": 54,
+            "Andora": 52, "Angola": 62, "Antigva ir Barbuda": 52, "Argentina": 48,
+            "Armėnija": 47, "Australija": 62, "Austrija": 58, "Azerbaidžanas": 54,
+            "Bahamos": 58, "Bahreinas": 52, "Baltarusija": 43, "Bangladešas": 43,
+            "Barbadosas": 54, "Belgija": 58, "Belizas": 47, "Beninas": 47,
+            "Bolivija": 43, "Bosnija ir Hercegovina": 43, "Botsvana": 47,
+            "Brazilija": 52, "Brunėjus": 47, "Bulgarija": 43, "Burkina Fasas": 47,
+            "Burundis": 47, "Čadas": 54, "Čekija": 47, "Čilė": 52,
+            "Danija": 62, "Dominikos Respublika": 52, "Egiptas": 47, "Ekvadoras": 47,
+            "Eritrėja": 47, "Estija": 47, "Etiopija": 47, "Fidžis": 47,
+            "Filipinai": 47, "Gabonas": 62, "Gajana": 47, "Gambija": 43,
+            "Graikija": 52, "Gruzija": 47, "Gvatemala": 47, "Gvinėja": 47,
+            "Haitis": 52, "Hondūras": 43, "Indija": 47, "Indonezija": 47,
+            "Irakas": 54, "Iranas": 47, "Ispanija": 56, "Islandija": 67,
+            "Italija": 58, "Izraelis": 62, "Jamaika": 52, "Japonija": 72,
+            "JAV": 62, "Jemenas": 52, "Jordanija": 52, "Jungtinė Karalystė": 62,
+            "Jungtiniai Arabų Emyratai": 58, "Kambodža": 43, "Kamerūnas": 52,
+            "Kanada": 58, "Kataras": 58, "Kazachstanas": 47, "Kenija": 47,
+            "Kinija": 54, "Kipras": 52, "Kirgizija": 43, "Kolumbija": 47,
+            "Kongas": 62, "Kosta Rika": 47, "Kroatija": 47, "Kuba": 52,
+            "Kuveitas": 58, "Laosas": 43, "Latvija": 44, "Lenkija": 43,
+            "Liberija": 52, "Libija": 58, "Lichtenšteinas": 67, "Lietuva": 0,
+            "Liuksemburgas": 58, "Madagaskaras": 43, "Makedonija": 43,
+            "Malaizija": 47, "Malis": 47, "Malta": 52, "Marokas": 47,
+            "Mauricijus": 52, "Meksika": 52, "Mianmaras": 43, "Moldavija": 43,
+            "Monakas": 62, "Mongolija": 43, "Juodkalnija": 47, "Mozambikas": 47,
+            "Namibija": 43, "Naujoji Zelandija": 58, "Nepalas": 43, "Nigerija": 52,
+            "Nigeris": 47, "Nikaragva": 43, "Nyderlandai": 58, "Norvegija": 67,
+            "Omanas": 54, "Pakistanas": 43, "Panama": 47, "Papua Naujoji Gvinėja": 52,
+            "Paragvajus": 43, "Peru": 47, "Pietų Afrika": 47, "Pietų Korėja": 62,
+            "Portugalija": 52, "Prancūzija": 58, "Ruanda": 47, "Rumunija": 43,
+            "Rusija": 52, "Sakartvelas": 47, "Salvadoras": 43, "San Marinas": 52,
+            "Saudo Arabija": 58, "Senegalas": 47, "Serbija": 43, "Singapūras": 62,
+            "Sirija": 52, "Slovakija": 47, "Slovėnija": 47, "Sudanas": 52,
+            "Suomija": 58, "Surinamas": 47, "Šiaurės Korėja": 47, "Šri Lanka": 43,
+            "Švedija": 62, "Šveicarija": 72, "Tadžikistanas": 43, "Tailandas": 47,
+            "Taivanas": 54, "Tanzanija": 47, "Togo": 47, "Trinidadas ir Tobagas": 52,
+            "Tunisas": 47, "Turkija": 47, "Turkmėnistanas": 47, "Ugandas": 43,
+            "Ukraina": 43, "Urugvajus": 52, "Uzbekistanas": 43, "Vatikanas": 52,
+            "Venesuela": 52, "Vengrija": 47, "Vietnamas": 47, "Vokietija": 52,
+            "Zambija": 47, "Zimbabvė": 47
+        };
+        
+        // ==================== GLOBAL STATE ====================
+        let trips = [];
+        let currentTripId = null;
+        let pendingAttachments = [];
+        let settings = {
+            company: '',
+            companyCode: '',
+            vatCode: '',
+            address: '',
+            apiKey: ''
+        };
+        
+        // ==================== NUOTRAUKŲ SUSPAUDIMAS ====================
+        async function compressImage(file, maxWidth = 1200, quality = 0.7) {
+            return new Promise((resolve) => {
+                // Jei ne nuotrauka, grąžinti kaip yra
+                if (!file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve({
+                        data: e.target.result,
+                        type: file.type,
+                        name: file.name
+                    });
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        // Sumažinti jei per didelė
+                        if (width > maxWidth) {
+                            height = (height * maxWidth) / width;
+                            width = maxWidth;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Konvertuoti į JPEG (mažesnis nei PNG)
+                        const compressedData = canvas.toDataURL('image/jpeg', quality);
+                        
+                        console.log(`📷 Nuotrauka suspausta: ${(file.size/1024).toFixed(0)}KB → ${(compressedData.length * 0.75 / 1024).toFixed(0)}KB`);
+                        
+                        resolve({
+                            data: compressedData,
+                            type: 'image/jpeg',
+                            name: file.name.replace(/\.[^.]+$/, '.jpg')
+                        });
+                    };
+                    img.onerror = () => {
+                        // Jei nepavyko, grąžinti originalą
+                        resolve({
+                            data: e.target.result,
+                            type: file.type,
+                            name: file.name
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prijungti login mygtuką
+            var loginBtn = document.getElementById('loginBtn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', doLogin);
+            }
+            
+            // Enter key login
+            var passInput = document.getElementById('loginPassword');
+            if (passInput) {
+                passInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') doLogin();
+                });
+            }
+            
+            // Tikrinti ar jau prisijungęs
+            try {
+                var session = localStorage.getItem(AUTH_CONFIG.sessionKey);
+                if (session) {
+                    var data = JSON.parse(session);
+                    if (data.role === 'admin' || data.role === 'user') {
+                        currentUserRole = data.role;
+                        hideLogin();
+                        showUserBadge();
+                    }
+                }
+            } catch(e) {}
+            
+            // Įkelti duomenis
+            try {
+                var saved = localStorage.getItem('komandiruotes_trips');
+                if (saved) {
+                    trips = JSON.parse(saved);
+                }
+            } catch(e) {
+                trips = [];
+            }
+            
+            populateCountrySelect();
+            renderTripList();
+            loadSettings();
+        });
+        
+        function loadData() {
+            try {
+                var saved = localStorage.getItem('komandiruotes_trips');
+                if (saved) {
+                    trips = JSON.parse(saved);
+                }
+            } catch(e) {
+                trips = [];
+            }
+        }
+        
+        function saveData() {
+            try {
+                localStorage.setItem('komandiruotes_trips', JSON.stringify(trips));
+            } catch(e) {
+                alert('Nepavyko išsaugoti! Saugykla pilna.');
+            }
+        }
+        
+        function loadSettings() {
+            try {
+                var saved = localStorage.getItem('komandiruotes_settings');
+                if (saved) {
+                    settings = JSON.parse(saved);
+                    document.getElementById('settingsCompany').value = settings.company || '';
+                    document.getElementById('settingsCompanyCode').value = settings.companyCode || '';
+                    document.getElementById('settingsVatCode').value = settings.vatCode || '';
+                    document.getElementById('settingsAddress').value = settings.address || '';
+                    document.getElementById('apiKey').value = settings.apiKey || '';
+                }
+            } catch(e) {}
+        }
+        
+        function saveSettings() {
+            settings.company = document.getElementById('settingsCompany').value;
+            settings.companyCode = document.getElementById('settingsCompanyCode').value;
+            settings.vatCode = document.getElementById('settingsVatCode').value;
+            settings.address = document.getElementById('settingsAddress').value;
+            settings.apiKey = document.getElementById('apiKey').value;
+            try {
+                localStorage.setItem('komandiruotes_settings', JSON.stringify(settings));
+                closeSettings();
+                alert('Nustatymai išsaugoti!');
+            } catch(e) {
+                alert('Nepavyko išsaugoti nustatymų!');
+            }
+        }
+        
+        function updateApiStatus() {
+            const status = document.getElementById('apiStatus');
+            if (settings.apiKey && settings.apiKey.length > 10) {
+                status.className = 'api-status connected';
+                status.textContent = 'Raktas įvestas';
+            } else {
+                status.className = 'api-status disconnected';
+                status.textContent = 'Neprijungta';
+            }
+        }
+        
+        function populateCountrySelect() {
+            const select = document.getElementById('country');
+            Object.keys(dailyRates).sort().forEach(function(country) {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = `${country} (${dailyRates[country]} €/d.)`;
+                select.appendChild(option);
+            });
+        }
+        
+        // ==================== TRIP MANAGEMENT ====================
+        function createNewTrip() {
+            const newTrip = {
+                id: Date.now(),
+                docNumber: 'KOM-' + new Date().getFullYear() + '-' + String(trips.length + 1).padStart(3, '0'),
+                employee: '',
+                position: '',
+                company: settings.company || '',
+                country: '',
+                city: '',
+                startDate: '',
+                endDate: '',
+                purpose: '',
+                advance: 0,
+                startBalance: 0,
+                documents: []
+            };
+            trips.push(newTrip);
+            saveData();
+            renderTripList();
+            selectTrip(newTrip.id);
+        }
+        
+        function selectTrip(tripId) {
+            currentTripId = tripId;
+            const trip = trips.find(function(t) t.id === tripId);
+            if (!trip) return;
+            
+            // Update sidebar
+            document.querySelectorAll('.trip-item').forEach(function(item) {
+                item.classList.remove('active');
+                if (item.dataset.id == tripId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Show content
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('tripContent').style.display = 'block';
+            
+            // Populate form
+            document.getElementById('docNumber').value = trip.docNumber || '';
+            document.getElementById('employee').value = trip.employee || '';
+            document.getElementById('position').value = trip.position || '';
+            document.getElementById('company').value = trip.company || '';
+            document.getElementById('country').value = trip.country || '';
+            document.getElementById('city').value = trip.city || '';
+            document.getElementById('startDate').value = trip.startDate || '';
+            document.getElementById('endDate').value = trip.endDate || '';
+            document.getElementById('purpose').value = trip.purpose || '';
+            document.getElementById('advance').value = trip.advance || 0;
+            document.getElementById('startBalance').value = trip.startBalance || 0;
+            
+            // Recalculate
+            updateDailyRate();
+            calculateDays();
+            renderDocuments();
+            calculateBalance();
+            updateReport();
+            
+            // Show first tab
+            showTab('info');
+        }
+        
+        function saveCurrentTrip() {
+            if (!currentTripId) return;
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            trip.docNumber = document.getElementById('docNumber').value;
+            trip.employee = document.getElementById('employee').value;
+            trip.position = document.getElementById('position').value;
+            trip.company = document.getElementById('company').value;
+            trip.country = document.getElementById('country').value;
+            trip.city = document.getElementById('city').value;
+            trip.startDate = document.getElementById('startDate').value;
+            trip.endDate = document.getElementById('endDate').value;
+            trip.purpose = document.getElementById('purpose').value;
+            trip.advance = parseFloat(document.getElementById('advance').value) || 0;
+            trip.startBalance = parseFloat(document.getElementById('startBalance').value) || 0;
+            
+            saveData();
+            renderTripList();
+            updateReport();
+        }
+        
+        function deleteCurrentTrip() {
+            if (!currentTripId) return;
+            if (!confirm('Ar tikrai norite ištrinti šią komandiruotę?')) return;
+            
+            trips = trips.filter(function(t) t.id !== currentTripId);
+            saveData();
+            currentTripId = null;
+            renderTripList();
+            
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('tripContent').style.display = 'none';
+        }
+        
+        function renderTripList() {
+            const list = document.getElementById('tripList');
+            list.innerHTML = '';
+            
+            if (trips.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('tripContent').style.display = 'none';
+                return;
+            }
+            
+            trips.forEach(function(trip) {
+                const li = document.createElement('li');
+                li.className = 'trip-item' + (trip.id === currentTripId ? ' active' : '');
+                li.dataset.id = trip.id;
+                li.onclick = function() { selectTrip(trip.id); };
+                
+                const totalDocs = trip.documents.reduce(function(sum, d) sum + (d.amount || 0), 0);
+                const days = calculateTripDays(trip.startDate, trip.endDate);
+                const dailyTotal = days * (dailyRates[trip.country] || 0);
+                const total = totalDocs + dailyTotal;
+                
+                li.innerHTML = `
+                    <div class="trip-item-title">${trip.country || 'Nauja komandiruotė'}</div>
+                    <div class="trip-item-dates">${trip.startDate || '?'} – ${trip.endDate || '?'}</div>
+                    <div class="trip-item-amount">${total.toFixed(2)} €</div>
+                `;
+                list.appendChild(li);
+            });
+        }
+        
+        // ==================== CALCULATIONS ====================
+        function calculateTripDays(start, end) {
+            if (!start || !end) return 0;
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+            const diff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            return diff > 0 ? diff : 0;
+        }
+        
+        function calculateDays() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            const days = calculateTripDays(start, end);
+            
+            document.getElementById('tripDays').textContent = days + ' d.';
+            
+            const rate = dailyRates[document.getElementById('country').value] || 0;
+            const total = days * rate;
+            document.getElementById('totalDaily').textContent = total.toFixed(2) + ' €';
+            
+            calculateBalance();
+        }
+        
+        function updateDailyRate() {
+            const country = document.getElementById('country').value;
+            const rate = dailyRates[country] || 0;
+            document.getElementById('dailyRate').textContent = rate + ' €';
+            calculateDays();
+        }
+        
+        function calculateBalance() {
+            const advance = parseFloat(document.getElementById('advance').value) || 0;
+            const startBalance = parseFloat(document.getElementById('startBalance').value) || 0;
+            const totalFunds = advance + startBalance;
+            
+            // Get documents total (excluding pavedimas)
+            const trip = trips.find(function(t) t.id === currentTripId);
+            let docsTotal = 0;
+            if (trip && trip.documents) {
+                docsTotal = trip.documents
+                    .filter(function(d) d.payment !== 'Pavedimas')
+                    .reduce(function(sum, d) sum + (d.amount || 0), 0);
+            }
+            
+            // Add daily allowance
+            const days = calculateTripDays(
+                document.getElementById('startDate').value,
+                document.getElementById('endDate').value
+            );
+            const rate = dailyRates[document.getElementById('country').value] || 0;
+            const dailyTotal = days * rate;
+            const totalSpent = docsTotal + dailyTotal;
+            
+            const endBalance = totalFunds - totalSpent;
+            
+            document.getElementById('totalFunds').textContent = totalFunds.toFixed(2) + ' €';
+            document.getElementById('totalSpent').textContent = totalSpent.toFixed(2) + ' €';
+            document.getElementById('endBalance').textContent = endBalance.toFixed(2) + ' €';
+            
+            // Color coding
+            const balanceBox = document.getElementById('balanceBox');
+            balanceBox.className = 'summary-box';
+            if (endBalance > 0) {
+                balanceBox.classList.add('highlight');
+            } else if (endBalance < 0) {
+                balanceBox.classList.add('danger');
+            }
+            
+            updateReport();
+        }
+        
+        // ==================== FILE HANDLING ====================
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            const maxFiles = 5;
+            
+            if (pendingAttachments.length + files.length > maxFiles) {
+                alert(`Galima prisegti ne daugiau kaip ${maxFiles} failus!`);
+                return;
+            }
+            
+            for (let file of files) {
+                if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                    alert(`Failas ${file.name} per didelis (max 5MB)`);
+                    continue;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const attachment = {
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result
+                    };
+                    pendingAttachments.push(attachment);
+                    renderPendingAttachments();
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Clear input
+            event.target.value = '';
+        }
+        
+        function renderPendingAttachments() {
+            const container = document.getElementById('pendingAttachments');
+            container.innerHTML = '';
+            
+            pendingAttachments.forEach(function(att, index) {
+                const preview = document.createElement('div');
+                preview.className = 'attachment-preview';
+                
+                if (att.type.startsWith('image/')) {
+                    preview.innerHTML = `
+                        <img src="${att.data}" onclick="openImageModal('${att.data}')" title="${att.name}">
+                        <button class="attachment-remove" onclick="removePendingAttachment(${index})">×</button>
+                    `;
+                } else {
+                    preview.innerHTML = `
+                        <div class="pdf-icon" onclick="openPdfInNewTab('${att.data}')" title="${att.name}">PDF</div>
+                        <button class="attachment-remove" onclick="removePendingAttachment(${index})">×</button>
+                    `;
+                }
+                
+                container.appendChild(preview);
+            });
+        }
+        
+        function removePendingAttachment(index) {
+            pendingAttachments.splice(index, 1);
+            renderPendingAttachments();
+        }
+        
+        function openImageModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+        
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+        
+        function openPdfInNewTab(data) {
+            const win = window.open();
+            win.document.write('<iframe src="' + data + '" style="width:100%;height:100%;border:none;"></iframe>');
+        }
+        
+        // ==================== DOCUMENTS ====================
+        function addDocument() {
+            if (!currentTripId) return;
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            const doc = {
+                id: Date.now(),
+                date: document.getElementById('newDocDate').value,
+                number: document.getElementById('newDocNumber').value,
+                description: document.getElementById('newDocDesc').value,
+                amount: parseFloat(document.getElementById('newDocAmount').value) || 0,
+                payment: document.getElementById('newDocPayment').value,
+                attachments: [...pendingAttachments] // Kopijuojam priedus
+            };
+            
+            if (!doc.description || !doc.amount) {
+                alert('Įveskite aprašymą ir sumą!');
+                return;
+            }
+            
+            trip.documents.push(doc);
+            saveData();
+            renderDocuments();
+            calculateBalance();
+            
+            // Clear form
+            document.getElementById('newDocDate').value = '';
+            document.getElementById('newDocNumber').value = '';
+            document.getElementById('newDocDesc').value = '';
+            document.getElementById('newDocAmount').value = '';
+            pendingAttachments = [];
+            renderPendingAttachments();
+        }
+        
+        function deleteDocument(docId) {
+            if (!currentTripId) return;
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            trip.documents = trip.documents.filter(function(d) d.id !== docId);
+            saveData();
+            renderDocuments();
+            calculateBalance();
+        }
+        
+        function renderDocuments() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            const tbody = document.getElementById('documentsTable');
+            tbody.innerHTML = '';
+            
+            if (!trip || !trip.documents || trip.documents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #666; padding: 30px;">Nėra dokumentų. Spauskite "Įvesti naują dokumentą".</td></tr>';
+                document.getElementById('docsTotal').textContent = '0.00 €';
+                return;
+            }
+            
+            let total = 0;
+            let totalNonTransfer = 0;
+            trip.documents.forEach(function(doc, index) {
+                total += doc.amount || 0;
+                if (doc.payment !== 'Pavedimas') {
+                    totalNonTransfer += doc.amount || 0;
+                }
+                const tr = document.createElement('tr');
+                
+                // Paryškinti pavedimus
+                if (doc.payment === 'Pavedimas') {
+                    tr.style.background = '#f8f8f8';
+                    tr.style.color = '#888';
+                }
+                
+                // Priedų stulpelis
+                let attachmentsHtml = '<span style="color: #ccc;">—</span>';
+                if (doc.attachments && doc.attachments.length > 0) {
+                    attachmentsHtml = '<div style="display: flex; gap: 3px; flex-wrap: wrap;">';
+                    doc.attachments.forEach(function(att, attIndex) {
+                        if (att.type && att.type.startsWith('image/')) {
+                            attachmentsHtml += `<img src="${att.data}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 1px solid #ddd;" onclick="openImageModal('${att.data}')" title="${att.name}">`;
+                        } else {
+                            attachmentsHtml += `<div style="width: 40px; height: 40px; background: #dc3545; color: white; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10px; cursor: pointer;" onclick="openPdfInNewTab('${att.data}')" title="${att.name}">PDF</div>`;
+                        }
+                    });
+                    attachmentsHtml += '</div>';
+                }
+                
+                // Mokėjimo būdo formatavimas
+                let paymentHtml = doc.payment || '-';
+                if (doc.payment === 'Kortelė') paymentHtml = '💳 Kortelė';
+                else if (doc.payment === 'Grynais') paymentHtml = '💵 Grynais';
+                else if (doc.payment === 'Pavedimas') paymentHtml = '🏦 <em>Pavedimas</em>';
+                
+                tr.innerHTML = `
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td style="text-align: center;">${formatDateShortLT(doc.date)}</td>
+                    <td>${doc.number || '-'}</td>
+                    <td>${doc.description || '-'}</td>
+                    <td style="text-align: right; font-weight: 500;">${(doc.amount || 0).toFixed(2)} €</td>
+                    <td style="font-size: 0.85rem;">${paymentHtml}</td>
+                    <td>${attachmentsHtml}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteDocument(${doc.id})" title="Ištrinti">🗑️</button>
+                        ${doc.attachments && doc.attachments.length > 0 ? '' : `<button class="btn-delete" style="background: #1e3a5f; margin-left: 5px;" onclick="addAttachmentToDoc(${doc.id})" title="Pridėti kvitą">📎</button>`}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('docsTotal').textContent = totalNonTransfer.toFixed(2) + ' €';
+        }
+        
+        function addAttachmentToDoc(docId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*,.pdf';
+            input.multiple = true;
+            input.onchange = function(e) {
+                const trip = trips.find(function(t) t.id === currentTripId);
+                const doc = trip.documents.find(function(d) { return d.id === docId; });
+                if (!doc) return;
+                
+                if (!doc.attachments) doc.attachments = [];
+                
+                for (let file of e.target.files) {
+                    if (doc.attachments.length >= 5) {
+                        alert('Maksimalus priedų skaičius - 5');
+                        break;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        doc.attachments.push({
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            type: file.type,
+                            data: ev.target.result
+                        });
+                        saveData();
+                        renderDocuments();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+        
+        // ==================== REPORT ====================
+        function updateReport() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            document.getElementById('rptEmployee').textContent = trip.employee || '-';
+            document.getElementById('rptDestination').textContent = 
+                (trip.country ? trip.country : '') + (trip.city ? ', ' + trip.city : '');
+            document.getElementById('rptPeriod').textContent = 
+                (trip.startDate || '?') + ' – ' + (trip.endDate || '?');
+            document.getElementById('rptPurpose').textContent = trip.purpose || '-';
+            
+            const days = calculateTripDays(trip.startDate, trip.endDate);
+            const rate = dailyRates[trip.country] || 0;
+            const dailyTotal = days * rate;
+            
+            const docsTotal = (trip.documents || [])
+                .filter(function(d) d.payment !== 'Pavedimas')
+                .reduce(function(sum, d) sum + (d.amount || 0), 0);
+            
+            document.getElementById('rptDaily').textContent = dailyTotal.toFixed(2) + ' €';
+            document.getElementById('rptOther').textContent = docsTotal.toFixed(2) + ' €';
+            document.getElementById('rptTotal').textContent = (dailyTotal + docsTotal).toFixed(2) + ' €';
+            
+            const totalFunds = (trip.advance || 0) + (trip.startBalance || 0);
+            const totalExpenses = dailyTotal + docsTotal;
+            const balance = totalFunds - totalExpenses;
+            
+            document.getElementById('rptFunds').textContent = totalFunds.toFixed(2) + ' €';
+            document.getElementById('rptExpenses').textContent = totalExpenses.toFixed(2) + ' €';
+            document.getElementById('rptBalance').textContent = balance.toFixed(2) + ' €';
+        }
+        
+        // ==================== TABS ====================
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function(content) { content.classList.remove('active'); });
+            
+            var tabBtn = document.querySelector('[onclick="showTab(\'' + tabName + '\')"]');
+            if (tabBtn) tabBtn.classList.add('active');
+            var tabContent = document.getElementById('tab-' + tabName);
+            if (tabContent) tabContent.classList.add('active');
+            
+            // Atnaujinti kvitų peržiūrą spausdinimo tab'e
+            if (tabName === 'print') {
+                updateAttachmentsPreview();
+            }
+        }
+        
+        // ==================== PRINTING ====================
+        function printOrder() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            const days = calculateTripDays(trip.startDate, trip.endDate);
+            const rate = dailyRates[trip.country] || 0;
+            const dailyTotal = days * rate;
+            
+            const companyName = settings.company || trip.company || 'ĮMONĖS PAVADINIMAS';
+            const companyCode = settings.companyCode || '';
+            const vatCode = settings.vatCode || '';
+            const companyAddress = settings.address || '';
+            
+            const printDiv = document.getElementById('printOrder');
+            printDiv.innerHTML = `
+                <style>
+                    @media print {
+                        @page { margin: 20mm; size: A4; }
+                        body { margin: 0; }
+                    }
+                </style>
+                <div style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.4; padding: 0;">
+                    
+                    <!-- ĮMONĖS REKVIZITAI - blanko viršus -->
+                    <div style="border-bottom: 2px solid #1e3a5f; padding-bottom: 15px; margin-bottom: 25px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 16pt; font-weight: bold; color: #1e3a5f; letter-spacing: 1px; margin-bottom: 8px;">
+                                ${companyName.toUpperCase()}
+                            </div>
+                            <div style="font-size: 10pt; color: #444; line-height: 1.6;">
+                                ${companyCode ? 'Įmonės kodas: <strong>' + companyCode + '</strong>' : ''}
+                                ${companyCode && vatCode ? ' &nbsp;|&nbsp; ' : ''}
+                                ${vatCode ? 'PVM mokėtojo kodas: <strong>' + vatCode + '</strong>' : ''}
+                            </div>
+                            ${companyAddress ? '<div style="font-size: 10pt; color: #444; margin-top: 4px;">' + companyAddress + '</div>' : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- ĮSAKYMO ANTRAŠTĖ -->
+                    <div style="text-align: center; margin: 30px 0 25px;">
+                        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 2px;">
+                            Į S A K Y M A S
+                        </div>
+                        <div style="font-size: 12pt; font-weight: bold; margin-top: 8px;">
+                            DĖL DARBUOTOJO SIUNTIMO Į KOMANDIRUOTĘ
+                        </div>
+                        <div style="margin-top: 15px; font-size: 11pt;">
+                            ${formatDateLT(trip.startDate)} &nbsp;&nbsp; Nr. ${trip.docNumber || '________'}
+                        </div>
+                    </div>
+                    
+                    <!-- ĮSAKYMO TEKSTAS -->
+                    <div style="text-align: justify; margin: 25px 0; line-height: 1.8; text-indent: 40px;">
+                        Vadovaudamasis Lietuvos Respublikos darbo kodekso 107 straipsnio nuostatomis, 
+                        <strong>siunčiu</strong> darbuotoją <strong>${trip.employee || '________________________________'}</strong>, 
+                        einantį (-čią) ${trip.position ? '<strong>' + trip.position + '</strong>' : '________________________________'} pareigas, 
+                        į tarnybinę komandiruotę.
+                    </div>
+                    
+                    <!-- KOMANDIRUOTĖS DUOMENYS -->
+                    <table style="width: 100%; margin: 20px 0; font-size: 11pt; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 8px 0; width: 200px; vertical-align: top;"><strong>Komandiruotės vieta:</strong></td>
+                            <td style="padding: 8px 0;">${trip.country || '________________'}${trip.city ? ', ' + trip.city : ''}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; vertical-align: top;"><strong>Komandiruotės laikotarpis:</strong></td>
+                            <td style="padding: 8px 0;">
+                                nuo <strong>${formatDateLT(trip.startDate)}</strong> 
+                                iki <strong>${formatDateLT(trip.endDate)}</strong> 
+                                <em>(${days} kalendorinių ${days === 1 ? 'diena' : (days < 10 ? 'dienos' : 'dienų')})</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; vertical-align: top;"><strong>Komandiruotės tikslas:</strong></td>
+                            <td style="padding: 8px 0;">${trip.purpose || '________________________________________________________________'}</td>
+                        </tr>
+                    </table>
+                    
+                    <!-- FINANSINĖ INFORMACIJA -->
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #1e3a5f;">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Skiriamos lėšos:</div>
+                        <table style="font-size: 11pt;">
+                            <tr>
+                                <td style="padding: 4px 20px 4px 0;">Dienpinigių norma (${trip.country || '-'}):</td>
+                                <td><strong>${rate.toFixed(2)} €</strong> per dieną</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 4px 20px 4px 0;">Dienpinigiai iš viso:</td>
+                                <td><strong>${dailyTotal.toFixed(2)} €</strong> (${days} d. × ${rate.toFixed(2)} €)</td>
+                            </tr>
+                            ${trip.advance ? '<tr><td style="padding: 4px 20px 4px 0;">Išmokėtas avansas:</td><td><strong>' + trip.advance.toFixed(2) + ' €</strong></td></tr>' : ''}
+                        </table>
+                    </div>
+                    
+                    <!-- PARAŠAI -->
+                    <div style="margin-top: 50px;">
+                        <table style="width: 100%;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding-right: 30px;">
+                                    <div style="margin-bottom: 40px;">Direktorius</div>
+                                    <div style="border-bottom: 1px solid #000; width: 200px; margin-bottom: 5px;"></div>
+                                    <div style="font-size: 9pt; color: #666;">(parašas, vardas, pavardė)</div>
+                                </td>
+                                <td style="width: 50%; vertical-align: top;">
+                                    <div style="margin-bottom: 10px;">Su įsakymu susipažinau:</div>
+                                    <div style="margin-bottom: 30px; margin-top: 20px;">${trip.employee || '________________'}</div>
+                                    <div style="border-bottom: 1px solid #000; width: 200px; margin-bottom: 5px;"></div>
+                                    <div style="font-size: 9pt; color: #666;">(parašas, data)</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            window.print();
+        }
+        
+        function printReport() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            const days = calculateTripDays(trip.startDate, trip.endDate);
+            const rate = dailyRates[trip.country] || 0;
+            const dailyTotal = days * rate;
+            
+            const docsNonTransfer = (trip.documents || []).filter(function(d) d.payment !== 'Pavedimas');
+            const docsTotal = docsNonTransfer.reduce(function(sum, d) sum + (d.amount || 0), 0);
+            const totalExpenses = dailyTotal + docsTotal;
+            const totalFunds = (trip.advance || 0) + (trip.startBalance || 0);
+            const balance = totalFunds - totalExpenses;
+            
+            const companyName = settings.company || trip.company || 'ĮMONĖS PAVADINIMAS';
+            const companyCode = settings.companyCode || '';
+            const vatCode = settings.vatCode || '';
+            const companyAddress = settings.address || '';
+            
+            let docsRows = '';
+            docsNonTransfer.forEach(function(doc, i) {
+                docsRows += `
+                    <tr>
+                        <td style="border: 1px solid #000; padding: 6px; text-align: center;">${i + 1}</td>
+                        <td style="border: 1px solid #000; padding: 6px; text-align: center;">${formatDateShortLT(doc.date)}</td>
+                        <td style="border: 1px solid #000; padding: 6px;">${doc.number || '-'}</td>
+                        <td style="border: 1px solid #000; padding: 6px;">${doc.description || '-'}</td>
+                        <td style="border: 1px solid #000; padding: 6px; text-align: right;">${(doc.amount || 0).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            // Dienpinigių eilutė
+            docsRows += `
+                <tr style="background: #f9f9f9;">
+                    <td style="border: 1px solid #000; padding: 6px; text-align: center;">${docsNonTransfer.length + 1}</td>
+                    <td style="border: 1px solid #000; padding: 6px; text-align: center;">${formatDateShortLT(trip.endDate)}</td>
+                    <td style="border: 1px solid #000; padding: 6px;">-</td>
+                    <td style="border: 1px solid #000; padding: 6px;"><em>Dienpinigiai: ${trip.country}, ${days} d. × ${rate.toFixed(2)} €</em></td>
+                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">${dailyTotal.toFixed(2)}</td>
+                </tr>
+            `;
+            
+            const printDiv = document.getElementById('printReportDoc');
+            printDiv.innerHTML = `
+                <style>
+                    @media print {
+                        @page { margin: 15mm; size: A4; }
+                        body { margin: 0; }
+                    }
+                </style>
+                <div style="font-family: 'Times New Roman', serif; font-size: 11pt; line-height: 1.3; padding: 0;">
+                    
+                    <!-- ĮMONĖS REKVIZITAI -->
+                    <div style="border-bottom: 2px solid #1e3a5f; padding-bottom: 12px; margin-bottom: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 14pt; font-weight: bold; color: #1e3a5f; letter-spacing: 1px; margin-bottom: 6px;">
+                                ${companyName.toUpperCase()}
+                            </div>
+                            <div style="font-size: 9pt; color: #444; line-height: 1.5;">
+                                ${companyCode ? 'Įmonės kodas: <strong>' + companyCode + '</strong>' : ''}
+                                ${companyCode && vatCode ? ' &nbsp;|&nbsp; ' : ''}
+                                ${vatCode ? 'PVM mokėtojo kodas: <strong>' + vatCode + '</strong>' : ''}
+                            </div>
+                            ${companyAddress ? '<div style="font-size: 9pt; color: #444;">' + companyAddress + '</div>' : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- ATASKAITOS ANTRAŠTĖ -->
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="font-size: 13pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">
+                            Komandiruotės išlaidų ataskaita
+                        </div>
+                        <div style="margin-top: 8px; font-size: 11pt;">
+                            ${formatDateLT(trip.endDate)} &nbsp;&nbsp; Nr. ${trip.docNumber || '________'}
+                        </div>
+                    </div>
+                    
+                    <!-- KOMANDIRUOTĖS INFORMACIJA -->
+                    <table style="width: 100%; margin: 15px 0; font-size: 10pt; line-height: 1.5;">
+                        <tr>
+                            <td style="width: 160px; padding: 3px 0; vertical-align: top;"><strong>Darbuotojas:</strong></td>
+                            <td style="padding: 3px 0;">${trip.employee || '________________________________'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 0; vertical-align: top;"><strong>Pareigos:</strong></td>
+                            <td style="padding: 3px 0;">${trip.position || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 0; vertical-align: top;"><strong>Komandiruotės vieta:</strong></td>
+                            <td style="padding: 3px 0;">${trip.country || '-'}${trip.city ? ', ' + trip.city : ''}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 0; vertical-align: top;"><strong>Laikotarpis:</strong></td>
+                            <td style="padding: 3px 0;">${formatDateLT(trip.startDate)} – ${formatDateLT(trip.endDate)} (${days} kal. d.)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 0; vertical-align: top;"><strong>Tikslas:</strong></td>
+                            <td style="padding: 3px 0;">${trip.purpose || '-'}</td>
+                        </tr>
+                    </table>
+                    
+                    <!-- IŠLAIDŲ LENTELĖ -->
+                    <div style="font-weight: bold; margin: 15px 0 8px; font-size: 11pt;">Išlaidų dokumentai:</div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+                        <thead>
+                            <tr style="background: #e8e8e8;">
+                                <th style="border: 1px solid #000; padding: 5px; width: 25px;">Nr.</th>
+                                <th style="border: 1px solid #000; padding: 5px; width: 75px;">Data</th>
+                                <th style="border: 1px solid #000; padding: 5px; width: 70px;">Dok. Nr.</th>
+                                <th style="border: 1px solid #000; padding: 5px;">Išlaidos aprašymas</th>
+                                <th style="border: 1px solid #000; padding: 5px; width: 70px;">Suma, €</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${docsRows}
+                        </tbody>
+                        <tfoot>
+                            <tr style="font-weight: bold; background: #e8e8e8;">
+                                <td colspan="4" style="border: 1px solid #000; padding: 6px; text-align: right;">VISO IŠLAIDŲ:</td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">${totalExpenses.toFixed(2)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <!-- ATSISKAITYMAS -->
+                    <div style="margin-top: 20px; display: flex; gap: 40px;">
+                        <div style="flex: 1;">
+                            <div style="font-weight: bold; margin-bottom: 8px; font-size: 11pt;">Atsiskaitymas:</div>
+                            <table style="font-size: 10pt; line-height: 1.6;">
+                                <tr>
+                                    <td style="padding: 2px 15px 2px 0;">Gauta lėšų (avansas + likutis):</td>
+                                    <td style="text-align: right;"><strong>${totalFunds.toFixed(2)} €</strong></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 2px 15px 2px 0;">Išlaidos viso:</td>
+                                    <td style="text-align: right;"><strong>${totalExpenses.toFixed(2)} €</strong></td>
+                                </tr>
+                                <tr style="border-top: 1px solid #000;">
+                                    <td style="padding: 5px 15px 2px 0; font-weight: bold;">${balance >= 0 ? 'Grąžintina įmonei:' : 'Primokėti darbuotojui:'}</td>
+                                    <td style="text-align: right; font-weight: bold; font-size: 12pt; color: ${balance >= 0 ? '#28a745' : '#dc3545'};">${Math.abs(balance).toFixed(2)} €</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- PARAŠAI -->
+                    <div style="margin-top: 40px;">
+                        <table style="width: 100%; font-size: 10pt;">
+                            <tr>
+                                <td style="width: 33%; vertical-align: top; padding-right: 15px;">
+                                    <div style="margin-bottom: 35px;">Ataskaitą pateikė:</div>
+                                    <div style="border-bottom: 1px solid #000; margin-bottom: 3px;"></div>
+                                    <div style="font-size: 8pt; color: #666;">(darbuotojo parašas)</div>
+                                </td>
+                                <td style="width: 33%; vertical-align: top; padding: 0 15px;">
+                                    <div style="margin-bottom: 35px;">Buhalteris:</div>
+                                    <div style="border-bottom: 1px solid #000; margin-bottom: 3px;"></div>
+                                    <div style="font-size: 8pt; color: #666;">(parašas)</div>
+                                </td>
+                                <td style="width: 33%; vertical-align: top; padding-left: 15px;">
+                                    <div style="margin-bottom: 35px;">Tvirtinu:</div>
+                                    <div style="border-bottom: 1px solid #000; margin-bottom: 3px;"></div>
+                                    <div style="font-size: 8pt; color: #666;">(direktoriaus parašas)</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            window.print();
+        }
+        
+        function printAttachments() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            // Surinkti visus priedus
+            const allAttachments = [];
+            (trip.documents || []).forEach(function(doc, docIndex) {
+                if (doc.attachments && doc.attachments.length > 0) {
+                    doc.attachments.forEach(function(att) {
+                        if (att.type && att.type.startsWith('image/')) {
+                            allAttachments.push({
+                                src: att.data,
+                                label: `${docIndex + 1}. ${doc.description || 'Dokumentas'} (${doc.date || '-'})`
+                            });
+                        }
+                    });
+                }
+            });
+            
+            if (allAttachments.length === 0) {
+                alert('Nėra prisegtu nuotraukų spausdinimui!');
+                return;
+            }
+            
+            // Sugrupuoti po 4
+            let pagesHtml = '';
+            for (let i = 0; i < allAttachments.length; i += 4) {
+                const pageAttachments = allAttachments.slice(i, i + 4);
+                let gridHtml = '<div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10mm; height: 257mm; page-break-after: always;">';
+                
+                pageAttachments.forEach(function(att) {
+                    gridHtml += `
+                        <div style="border: 1px solid #ccc; padding: 5mm; display: flex; flex-direction: column; overflow: hidden;">
+                            <div style="font-size: 9pt; margin-bottom: 3mm; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${att.label}</div>
+                            <div style="flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                <img src="${att.src}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Užpildyti tuščias vietas
+                for (let j = pageAttachments.length; j < 4; j++) {
+                    gridHtml += '<div style="border: 1px dashed #ddd;"></div>';
+                }
+                
+                gridHtml += '</div>';
+                pagesHtml += gridHtml;
+            }
+            
+            const printDiv = document.getElementById('printAttachmentsDoc');
+            printDiv.innerHTML = `
+                <style>
+                    @media print {
+                        @page { margin: 20mm; size: A4; }
+                        body { margin: 0; }
+                    }
+                </style>
+                <div style="font-family: 'Times New Roman', serif;">
+                    <div style="text-align: center; margin-bottom: 10mm;">
+                        <div style="font-weight: bold; font-size: 12pt;">${settings.company || trip.company || 'ĮMONĖ'}</div>
+                        <div style="font-size: 10pt;">Komandiruotės Nr. ${trip.docNumber || '____'} priedai</div>
+                        <div style="font-size: 10pt;">${trip.employee || '-'} | ${trip.country || '-'} | ${trip.startDate || '-'} – ${trip.endDate || '-'}</div>
+                    </div>
+                    ${pagesHtml}
+                </div>
+            `;
+            
+            window.print();
+        }
+        
+        // Update attachments preview when switching to print tab
+        function updateAttachmentsPreview() {
+            const trip = trips.find(function(t) t.id === currentTripId);
+            const container = document.getElementById('attachmentsPreview');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (!trip) {
+                container.innerHTML = '<p style="color: #666;">Pasirinkite komandiruotę</p>';
+                return;
+            }
+            
+            let count = 0;
+            (trip.documents || []).forEach(function(doc, docIndex) {
+                if (doc.attachments && doc.attachments.length > 0) {
+                    doc.attachments.forEach(function(att) {
+                        if (att.type && att.type.startsWith('image/')) {
+                            count++;
+                            const div = document.createElement('div');
+                            div.style.cssText = 'text-align: center; width: 100px;';
+                            div.innerHTML = `
+                                <img src="${att.data}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd;">
+                                <div style="font-size: 10px; color: #666; margin-top: 3px;">${docIndex + 1}. ${(doc.description || '').substring(0, 15)}...</div>
+                            `;
+                            container.appendChild(div);
+                        }
+                    });
+                }
+            });
+            
+            if (count === 0) {
+                container.innerHTML = '<p style="color: #666;">Nėra prisegtu nuotraukų</p>';
+            } else {
+                const info = document.createElement('div');
+                info.style.cssText = 'width: 100%; margin-top: 10px; font-size: 12px; color: #666;';
+                info.textContent = `Iš viso: ${count} nuotraukų (${Math.ceil(count / 4)} A4 lapai po 4 nuotraukas)`;
+                container.appendChild(info);
+            }
+        }
+        
+        // ==================== SETTINGS MODAL ====================
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+        
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+        
+        // ==================== DOCUMENT MODAL ====================
+        let modalAttachments = [];
+        
+        function openDocumentModal() {
+            if (!currentTripId) {
+                alert('Pirmiausia pasirinkite komandiruotę!');
+                return;
+            }
+            modalAttachments = [];
+            document.getElementById('modalDocDate').value = '';
+            document.getElementById('modalDocNumber').value = '';
+            document.getElementById('modalDocCategory').value = '';
+            document.getElementById('modalDocDesc').value = '';
+            document.getElementById('modalDocAmount').value = '';
+            document.getElementById('modalDocPayment').value = 'Kortelė';
+            document.getElementById('modalAttachmentPreview').innerHTML = '';
+            document.getElementById('documentModal').classList.add('active');
+        }
+        
+        function closeDocumentModal() {
+            document.getElementById('documentModal').classList.remove('active');
+            modalAttachments = [];
+        }
+        
+        function updateDocDescription() {
+            const category = document.getElementById('modalDocCategory').value;
+            const descField = document.getElementById('modalDocDesc');
+            if (category && !descField.value) {
+                descField.placeholder = getCategoryPlaceholder(category);
+            }
+        }
+        
+        function getCategoryPlaceholder(category) {
+            const placeholders = {
+                'Kuras': 'Pvz.: Shell degalinė, Madridas',
+                'Maitinimas': 'Pvz.: Restoranas "La Casa", pietūs',
+                'Parkavimas': 'Pvz.: Oro uosto parkavimas',
+                'Viešbutis': 'Pvz.: Hotel Ibis, 3 naktys',
+                'Taksi': 'Pvz.: Taksi į oro uostą',
+                'Transportas': 'Pvz.: Traukinio bilietas Madridas-Barselona',
+                'Keltas': 'Pvz.: Keltas Klaipėda-Kylis',
+                'Kelių mokestis': 'Pvz.: Prancūzijos automagistralė',
+                'Ryšio paslaugos': 'Pvz.: Tarptautinis ryšys',
+                'Kita': 'Aprašykite išlaidą'
+            };
+            return placeholders[category] || 'Detalesnis aprašymas';
+        }
+        
+        async function handleModalFileSelect(event) {
+            const files = event.target.files;
+            const previewDiv = document.getElementById('modalAttachmentPreview');
+            
+            for (let file of files) {
+                if (modalAttachments.length >= 5) {
+                    alert('Maksimalus priedų skaičius: 5');
+                    break;
+                }
+                
+                // Rodyti įkėlimo indikatorių
+                const loadingDiv = document.createElement('div');
+                loadingDiv.style.cssText = 'width: 80px; height: 80px; border: 1px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f5f5f5;';
+                loadingDiv.innerHTML = '<div style="font-size: 1.5rem;">⏳</div>';
+                previewDiv.appendChild(loadingDiv);
+                
+                // Suspausti nuotrauką
+                const compressed = await compressImage(file);
+                
+                const attachment = {
+                    name: compressed.name,
+                    type: compressed.type,
+                    data: compressed.data
+                };
+                modalAttachments.push(attachment);
+                
+                // Pakeisti loading į tikrą thumbnail
+                loadingDiv.style.cssText = 'position: relative; width: 80px; height: 80px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background: #f5f5f5;';
+                
+                if (compressed.type.startsWith('image/')) {
+                    loadingDiv.innerHTML = `<img src="${compressed.data}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                } else {
+                    loadingDiv.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 2rem;">📄</div>`;
+                }
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.innerHTML = '×';
+                removeBtn.style.cssText = 'position: absolute; top: 2px; right: 2px; background: #ff4444; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 14px; line-height: 1;';
+                removeBtn.onclick = function() {
+                    const idx = modalAttachments.indexOf(attachment);
+                    if (idx > -1) modalAttachments.splice(idx, 1);
+                    loadingDiv.remove();
+                };
+                loadingDiv.appendChild(removeBtn);
+            }
+            event.target.value = '';
+        }
+        
+        async function saveDocumentFromModal() {
+            const date = document.getElementById('modalDocDate').value;
+            const number = document.getElementById('modalDocNumber').value;
+            const category = document.getElementById('modalDocCategory').value;
+            const desc = document.getElementById('modalDocDesc').value;
+            const amount = parseFloat(document.getElementById('modalDocAmount').value) || 0;
+            const payment = document.getElementById('modalDocPayment').value;
+            
+            if (!date) {
+                alert('Įveskite dokumento datą!');
+                return;
+            }
+            if (amount <= 0) {
+                alert('Įveskite teisingą sumą!');
+                return;
+            }
+            
+            const trip = trips.find(function(t) t.id === currentTripId);
+            if (!trip) return;
+            
+            if (!trip.documents) trip.documents = [];
+            
+            // Sukurti pilną aprašymą
+            let fullDesc = '';
+            if (category) {
+                fullDesc = category;
+                if (desc) fullDesc += ': ' + desc;
+            } else {
+                fullDesc = desc || 'Išlaidos';
+            }
+            
+            trip.documents.push({
+                date: date,
+                number: number,
+                description: fullDesc,
+                amount: amount,
+                payment: payment,
+                attachments: [...modalAttachments]
+            });
+            
+            saveData();
+            renderDocuments();
+            updateSummary();
+            closeDocumentModal();
+        }
+        
+        // Lietuviško datos formato funkcija
+        function formatDateLT(dateStr) {
+            if (!dateStr) return '-';
+            const months = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 
+                           'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parts[0];
+            const month = parseInt(parts[1]) - 1;
+            const day = parseInt(parts[2]);
+            return `${year} m. ${months[month]} ${day} d.`;
+        }
+        
+        function formatDateShortLT(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[0]}-${parts[1]}-${parts[2]}`;
+        }
+        
+        // ==================== IMPORT/EXPORT ====================
+        function exportAllData() {
+            const data = {
+                trips: trips,
+                settings: settings,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'komandiruotes_backup_' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+        }
+        
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.trips) {
+                            trips = data.trips;
+                            saveData();
+                        }
+                        if (data.settings) {
+                            settings = data.settings;
+                            localStorage.setItem('komandiruotes_settings', JSON.stringify(settings));
+                            loadSettings();
+                        }
+                        renderTripList();
+                        alert('Duomenys importuoti sėkmingai!');
+                    } catch (err) {
+                        alert('Klaida importuojant: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+    </script>
+</body>
+</html>
